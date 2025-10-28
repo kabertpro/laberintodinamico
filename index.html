@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laberinto Dinámico</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .screen {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: none;
+        }
+
+        .active {
+            display: block;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(to right, #ff8a00, #da1b60);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #ffcc00;
+        }
+
+        p {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .intro-text {
+            margin: 30px 0;
+            font-size: 1.3rem;
+        }
+
+        .btn {
+            background: linear-gradient(to right, #ff8a00, #da1b60);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        input {
+            padding: 12px 20px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            border: none;
+            width: 80%;
+            max-width: 300px;
+            margin: 15px 0;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        #gameCanvas {
+            background-color: #222;
+            border-radius: 10px;
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .timer {
+            font-size: 1.5rem;
+            color: #ffcc00;
+            margin: 10px 0;
+        }
+
+        .instructions {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .instructions h3 {
+            color: #ffcc00;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .player-name {
+            color: #ffcc00;
+            font-weight: bold;
+        }
+
+        .leaderboard {
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .leaderboard h3 {
+            color: #ffcc00;
+            margin-bottom: 10px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .highlight {
+            color: #ffcc00;
+            font-weight: bold;
+        }
+
+        .trophy {
+            font-size: 8rem;
+            margin: 20px 0;
+            color: gold;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.7);
+        }
+
+        .level-transition {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            display: none;
+        }
+
+        .level-transition.active {
+            display: flex;
+        }
+
+        .level-transition-content {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid gold;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .fullscreen-btn {
+            background: linear-gradient(to right, #3498db, #2c3e50);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Pantalla de Introducción -->
+        <div id="introScreen" class="screen active">
+            <h1>LABERINTO DINÁMICO</h1>
+            <div class="intro-text">
+                <p>Bienvenido a un desafío único donde el laberinto cambia cada 10 segundos.</p>
+                <p>Encuentra la salida antes de que las paredes se muevan y te atrapen.</p>
+                <p>¿Tienes lo que se necesita para superar este desafío?</p>
+            </div>
+            <button id="startBtn" class="btn">COMENZAR AVENTURA</button>
+            
+            <div class="instructions">
+                <h3>Instrucciones:</h3>
+                <ul>
+                    <li>Usa las flechas del teclado para mover al personaje</li>
+                    <li>Encuentra la salida (área verde) antes de que cambie el laberinto</li>
+                    <li>Debes superponer completamente tu círculo con la salida para ganar</li>
+                    <li>Cada vez que llegues a la salida, ganas puntos y subes de nivel</li>
+                    <li>El laberinto cambia cada 10 segundos</li>
+                    <li>¡Cuidado con quedar atrapado!</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Pantalla de Login -->
+        <div id="loginScreen" class="screen">
+            <h2>REGISTRO DE JUGADOR</h2>
+            <p>Ingresa tu nombre para comenzar</p>
+            <input type="text" id="playerName" placeholder="Tu nombre" maxlength="15">
+            <br>
+            <button id="playBtn" class="btn">JUGAR</button>
+        </div>
+
+        <!-- Pantalla de Juego -->
+        <div id="gameScreen" class="screen">
+            <div class="game-info">
+                <div>Jugador: <span id="currentPlayer" class="player-name">Anónimo</span></div>
+                <div>Puntuación: <span id="score">0</span></div>
+                <div>Nivel: <span id="level">1</span></div>
+            </div>
+            
+            <div class="timer">
+                Tiempo para cambio: <span id="countdown">10</span>s
+            </div>
+            
+            <canvas id="gameCanvas" width="600" height="600"></canvas>
+            
+            <div class="controls">
+                <button id="restartBtn" class="btn">Reiniciar</button>
+                <button id="fullscreenBtn" class="btn fullscreen-btn">Pantalla Completa</button>
+                <button id="menuBtn" class="btn">Menú Principal</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de Victoria -->
+        <div id="winScreen" class="screen">
+            <h2>¡NIVEL SUPERADO!</h2>
+            <div class="trophy">🏆</div>
+            <p>Felicidades <span id="winPlayer" class="player-name">Anónimo</span></p>
+            <p>Has completado el nivel <span id="winLevel" class="highlight">1</span></p>
+            <p>Puntuación actual: <span id="winScore" class="highlight">0</span></p>
+            <button id="nextLevelBtn" class="btn">Siguiente Nivel</button>
+            <button id="winMenuBtn" class="btn">Menú Principal</button>
+        </div>
+
+        <!-- Pantalla de Game Over -->
+        <div id="gameOverScreen" class="screen">
+            <h2>¡JUEGO TERMINADO!</h2>
+            <p>Jugador: <span id="finalPlayer" class="player-name">Anónimo</span></p>
+            <p>Puntuación final: <span id="finalScore" class="highlight">0</span></p>
+            <p>Nivel alcanzado: <span id="finalLevel" class="highlight">1</span></p>
+            
+            <div class="leaderboard">
+                <h3>Mejores Puntuaciones</h3>
+                <div id="leaderboardList">
+                    <!-- Las puntuaciones se cargarán aquí -->
+                </div>
+            </div>
+            
+            <button id="playAgainBtn" class="btn">Jugar de Nuevo</button>
+            <button id="mainMenuBtn" class="btn">Menú Principal</button>
+        </div>
+
+        <!-- Transición entre niveles -->
+        <div id="levelTransition" class="level-transition">
+            <div class="level-transition-content">
+                <h2>Nivel <span id="transitionLevel">1</span></h2>
+                <p>Preparándose...</p>
+                <div class="timer" id="transitionTimer">5</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elementos del DOM
+        const introScreen = document.getElementById('introScreen');
+        const loginScreen = document.getElementById('loginScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const winScreen = document.getElementById('winScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const levelTransition = document.getElementById('levelTransition');
+        
+        const startBtn = document.getElementById('startBtn');
+        const playBtn = document.getElementById('playBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const menuBtn = document.getElementById('menuBtn');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const nextLevelBtn = document.getElementById('nextLevelBtn');
+        const winMenuBtn = document.getElementById('winMenuBtn');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+        const mainMenuBtn = document.getElementById('mainMenuBtn');
+        
+        const playerNameInput = document.getElementById('playerName');
+        const currentPlayerSpan = document.getElementById('currentPlayer');
+        const finalPlayerSpan = document.getElementById('finalPlayer');
+        const winPlayerSpan = document.getElementById('winPlayer');
+        const scoreSpan = document.getElementById('score');
+        const finalScoreSpan = document.getElementById('finalScore');
+        const winScoreSpan = document.getElementById('winScore');
+        const levelSpan = document.getElementById('level');
+        const finalLevelSpan = document.getElementById('finalLevel');
+        const winLevelSpan = document.getElementById('winLevel');
+        const countdownSpan = document.getElementById('countdown');
+        const transitionLevelSpan = document.getElementById('transitionLevel');
+        const transitionTimerSpan = document.getElementById('transitionTimer');
+        const leaderboardList = document.getElementById('leaderboardList');
+        
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Variables del juego
+        let player = { x: 1, y: 1 };
+        let exit = { x: 0, y: 0 };
+        let maze = [];
+        let score = 0;
+        let level = 1;
+        let playerName = "Anónimo";
+        
+        // CONFIGURACIÓN CALIBRABLE - Cambia estos valores para ajustar la dificultad
+        const COUNTDOWN_TIME = 10; // Tiempo en segundos para cambio de laberinto
+        const MAZE_DENSITY = 0.45; // Densidad de muros (0-1, mayor = más muros)
+        const TRANSITION_TIME = 5; // Tiempo de transición entre niveles
+        
+        let countdown = COUNTDOWN_TIME;
+        let countdownInterval;
+        let transitionCountdown = TRANSITION_TIME;
+        let transitionInterval;
+        let gameRunning = false;
+
+        // Tamaño del laberinto
+        const mazeSize = 15;
+        const cellSize = canvas.width / mazeSize;
+
+        // Inicializar el juego
+        function initGame() {
+            player = { x: 1, y: 1 };
+            generateMaze();
+            placeExit();
+            drawMaze();
+            drawPlayer();
+            drawExit();
+            
+            // Iniciar el contador para cambio de laberinto
+            countdown = COUNTDOWN_TIME;
+            countdownSpan.textContent = countdown;
+            clearInterval(countdownInterval);
+            countdownInterval = setInterval(updateCountdown, 1000);
+            
+            gameRunning = true;
+        }
+
+        // Generar un laberinto aleatorio con mayor densidad
+        function generateMaze() {
+            maze = [];
+            // Crear un laberinto vacío
+            for (let y = 0; y < mazeSize; y++) {
+                maze[y] = [];
+                for (let x = 0; x < mazeSize; x++) {
+                    // Los bordes son siempre paredes
+                    if (x === 0 || y === 0 || x === mazeSize - 1 || y === mazeSize - 1) {
+                        maze[y][x] = 1;
+                    } else {
+                        // Usar MAZE_DENSITY para controlar la probabilidad de muros
+                        maze[y][x] = Math.random() < MAZE_DENSITY ? 1 : 0;
+                    }
+                }
+            }
+            
+            // Asegurar que la posición inicial del jugador esté libre
+            maze[player.y][player.x] = 0;
+            
+            // Crear algunos caminos para hacer el laberinto transitable
+            createPaths();
+        }
+
+        // Crear caminos en el laberinto para asegurar que sea transitable
+        function createPaths() {
+            // Crear un camino horizontal y vertical principal
+            for (let x = 1; x < mazeSize - 1; x++) {
+                maze[Math.floor(mazeSize/2)][x] = 0;
+            }
+            for (let y = 1; y < mazeSize - 1; y++) {
+                maze[y][Math.floor(mazeSize/2)] = 0;
+            }
+            
+            // Conectar algunas áreas aleatorias
+            for (let i = 0; i < 3; i++) {
+                const startX = Math.floor(Math.random() * (mazeSize - 2)) + 1;
+                const startY = Math.floor(Math.random() * (mazeSize - 2)) + 1;
+                
+                // Crear un pequeño camino en forma de cruz
+                for (let dx = -1; dx <= 1; dx++) {
+                    for (let dy = -1; dy <= 1; dy++) {
+                        if (Math.abs(dx) + Math.abs(dy) <= 1) {
+                            const newX = startX + dx;
+                            const newY = startY + dy;
+                            if (newX > 0 && newX < mazeSize - 1 && newY > 0 && newY < mazeSize - 1) {
+                                maze[newY][newX] = 0;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Colocar la salida en una posición aleatoria
+        function placeExit() {
+            let validPosition = false;
+            while (!validPosition) {
+                exit.x = Math.floor(Math.random() * (mazeSize - 2)) + 1;
+                exit.y = Math.floor(Math.random() * (mazeSize - 2)) + 1;
+                
+                // Asegurar que la salida no esté en la misma posición que el jugador
+                // y que esté en una celda vacía
+                if ((exit.x !== player.x || exit.y !== player.y) && maze[exit.y][exit.x] === 0) {
+                    validPosition = true;
+                }
+            }
+        }
+
+        // Dibujar el laberinto
+        function drawMaze() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Dibujar las celdas
+            for (let y = 0; y < mazeSize; y++) {
+                for (let x = 0; x < mazeSize; x++) {
+                    if (maze[y][x] === 1) {
+                        // Dibujar pared (ladrillo)
+                        ctx.fillStyle = '#8B4513';
+                        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                        
+                        // Detalles del ladrillo
+                        ctx.strokeStyle = '#A0522D';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                        
+                        // Líneas para simular ladrillos
+                        ctx.beginPath();
+                        ctx.moveTo(x * cellSize, y * cellSize + cellSize/2);
+                        ctx.lineTo(x * cellSize + cellSize, y * cellSize + cellSize/2);
+                        ctx.stroke();
+                        
+                        ctx.beginPath();
+                        ctx.moveTo(x * cellSize + cellSize/2, y * cellSize);
+                        ctx.lineTo(x * cellSize + cellSize/2, y * cellSize + cellSize);
+                        ctx.stroke();
+                    } else {
+                        // Dibujar camino
+                        ctx.fillStyle = '#333';
+                        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+        }
+
+        // Dibujar al jugador
+        function drawPlayer() {
+            ctx.fillStyle = '#3498db';
+            ctx.beginPath();
+            ctx.arc(
+                player.x * cellSize + cellSize/2,
+                player.y * cellSize + cellSize/2,
+                cellSize/2 - 2,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+            
+            // Detalles del jugador
+            ctx.fillStyle = '#2980b9';
+            ctx.beginPath();
+            ctx.arc(
+                player.x * cellSize + cellSize/2,
+                player.y * cellSize + cellSize/2,
+                cellSize/3,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+        }
+
+        // Dibujar la salida
+        function drawExit() {
+            ctx.fillStyle = '#2ecc71';
+            ctx.fillRect(exit.x * cellSize, exit.y * cellSize, cellSize, cellSize);
+            
+            // Detalles de la salida
+            ctx.fillStyle = '#27ae60';
+            ctx.beginPath();
+            ctx.moveTo(exit.x * cellSize, exit.y * cellSize);
+            ctx.lineTo(exit.x * cellSize + cellSize, exit.y * cellSize + cellSize);
+            ctx.moveTo(exit.x * cellSize + cellSize, exit.y * cellSize);
+            ctx.lineTo(exit.x * cellSize, exit.y * cellSize + cellSize);
+            ctx.stroke();
+        }
+
+        // Verificar si el jugador ha alcanzado la salida (superposición completa)
+        function checkWinCondition() {
+            // Verificar si el centro del jugador está dentro de la salida
+            const playerCenterX = player.x * cellSize + cellSize/2;
+            const playerCenterY = player.y * cellSize + cellSize/2;
+            const playerRadius = cellSize/2 - 2;
+            
+            const exitLeft = exit.x * cellSize;
+            const exitRight = exit.x * cellSize + cellSize;
+            const exitTop = exit.y * cellSize;
+            const exitBottom = exit.y * cellSize + cellSize;
+            
+            // Verificar si el círculo del jugador está completamente dentro del área de salida
+            return (playerCenterX - playerRadius >= exitLeft &&
+                    playerCenterX + playerRadius <= exitRight &&
+                    playerCenterY - playerRadius >= exitTop &&
+                    playerCenterY + playerRadius <= exitBottom);
+        }
+
+        // Actualizar el contador
+        function updateCountdown() {
+            countdown--;
+            countdownSpan.textContent = countdown;
+            
+            if (countdown <= 0) {
+                // Cambiar el laberinto
+                generateMaze();
+                placeExit();
+                drawMaze();
+                drawPlayer();
+                drawExit();
+                countdown = COUNTDOWN_TIME;
+                countdownSpan.textContent = countdown;
+            }
+        }
+
+        // Transición entre niveles
+        function startLevelTransition() {
+            gameRunning = false;
+            clearInterval(countdownInterval);
+            
+            levelTransition.classList.add('active');
+            transitionLevelSpan.textContent = level;
+            transitionCountdown = TRANSITION_TIME;
+            transitionTimerSpan.textContent = transitionCountdown;
+            
+            transitionInterval = setInterval(() => {
+                transitionCountdown--;
+                transitionTimerSpan.textContent = transitionCountdown;
+                
+                if (transitionCountdown <= 0) {
+                    clearInterval(transitionInterval);
+                    levelTransition.classList.remove('active');
+                    initGame();
+                }
+            }, 1000);
+        }
+
+        // Mover al jugador
+        function movePlayer(dx, dy) {
+            if (!gameRunning) return;
+            
+            const newX = player.x + dx;
+            const newY = player.y + dy;
+            
+            // Verificar si la nueva posición es válida (no es una pared)
+            if (newX >= 0 && newX < mazeSize && newY >= 0 && newY < mazeSize && maze[newY][newX] === 0) {
+                player.x = newX;
+                player.y = newY;
+                
+                // Redibujar
+                drawMaze();
+                drawPlayer();
+                drawExit();
+                
+                // Verificar si llegó a la salida (superposición completa)
+                if (checkWinCondition()) {
+                    // Calcular puntos
+                    const timeBonus = countdown * 2;
+                    const levelPoints = level * 50;
+                    const pointsEarned = (100 + timeBonus) * level + levelPoints;
+                    
+                    score += pointsEarned;
+                    
+                    scoreSpan.textContent = score;
+                    winScoreSpan.textContent = score;
+                    winLevelSpan.textContent = level;
+                    winPlayerSpan.textContent = playerName;
+                    
+                    // Mostrar pantalla de victoria
+                    gameScreen.classList.remove('active');
+                    winScreen.classList.add('active');
+                    gameRunning = false;
+                    clearInterval(countdownInterval);
+                }
+            }
+        }
+
+        // Pantalla completa
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.error(`Error attempting to enable fullscreen: ${err.message}`);
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        // Guardar puntuación en el leaderboard
+        function saveScore() {
+            const leaderboard = JSON.parse(localStorage.getItem('mazeLeaderboard')) || [];
+            leaderboard.push({
+                name: playerName,
+                score: score,
+                level: level,
+                date: new Date().toLocaleDateString()
+            });
+            
+            // Ordenar por puntuación (mayor a menor)
+            leaderboard.sort((a, b) => b.score - a.score);
+            
+            // Mantener solo las 5 mejores puntuaciones
+            if (leaderboard.length > 5) {
+                leaderboard.splice(5);
+            }
+            
+            localStorage.setItem('mazeLeaderboard', JSON.stringify(leaderboard));
+        }
+
+        // Mostrar leaderboard
+        function showLeaderboard() {
+            const leaderboard = JSON.parse(localStorage.getItem('mazeLeaderboard')) || [];
+            leaderboardList.innerHTML = '';
+            
+            if (leaderboard.length === 0) {
+                leaderboardList.innerHTML = '<p>No hay puntuaciones guardadas</p>';
+                return;
+            }
+            
+            leaderboard.forEach((entry, index) => {
+                const item = document.createElement('div');
+                item.className = 'leaderboard-item';
+                item.innerHTML = `
+                    <span>${index + 1}. ${entry.name}</span>
+                    <span>${entry.score} pts (Nivel ${entry.level})</span>
+                `;
+                leaderboardList.appendChild(item);
+            });
+        }
+
+        // Manejo de eventos de teclado - Prevenir comportamiento por defecto
+        document.addEventListener('keydown', (e) => {
+            if (!gameRunning) return;
+            
+            // Prevenir el comportamiento por defecto de las flechas
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                e.preventDefault();
+            }
+            
+            switch(e.key) {
+                case 'ArrowUp':
+                    movePlayer(0, -1);
+                    break;
+                case 'ArrowDown':
+                    movePlayer(0, 1);
+                    break;
+                case 'ArrowLeft':
+                    movePlayer(-1, 0);
+                    break;
+                case 'ArrowRight':
+                    movePlayer(1, 0);
+                    break;
+            }
+        });
+
+        // Event Listeners para botones
+        startBtn.addEventListener('click', () => {
+            introScreen.classList.remove('active');
+            loginScreen.classList.add('active');
+            playerNameInput.focus();
+        });
+
+        playBtn.addEventListener('click', () => {
+            if (playerNameInput.value.trim() !== '') {
+                playerName = playerNameInput.value.trim();
+            }
+            
+            currentPlayerSpan.textContent = playerName;
+            
+            loginScreen.classList.remove('active');
+            gameScreen.classList.add('active');
+            
+            score = 0;
+            level = 1;
+            scoreSpan.textContent = score;
+            levelSpan.textContent = level;
+            
+            initGame();
+        });
+
+        restartBtn.addEventListener('click', () => {
+            score = 0;
+            level = 1;
+            scoreSpan.textContent = score;
+            levelSpan.textContent = level;
+            initGame();
+        });
+
+        menuBtn.addEventListener('click', () => {
+            gameScreen.classList.remove('active');
+            introScreen.classList.add('active');
+            clearInterval(countdownInterval);
+            gameRunning = false;
+        });
+
+        fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+        nextLevelBtn.addEventListener('click', () => {
+            level++;
+            levelSpan.textContent = level;
+            winScreen.classList.remove('active');
+            gameScreen.classList.add('active');
+            startLevelTransition();
+        });
+
+        winMenuBtn.addEventListener('click', () => {
+            winScreen.classList.remove('active');
+            introScreen.classList.add('active');
+            saveScore();
+        });
+
+        playAgainBtn.addEventListener('click', () => {
+            gameOverScreen.classList.remove('active');
+            gameScreen.classList.add('active');
+            
+            score = 0;
+            level = 1;
+            scoreSpan.textContent = score;
+            levelSpan.textContent = level;
+            
+            initGame();
+        });
+
+        mainMenuBtn.addEventListener('click', () => {
+            gameOverScreen.classList.remove('active');
+            introScreen.classList.add('active');
+        });
+
+        // Permitir enviar el formulario con Enter
+        playerNameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                playBtn.click();
+            }
+        });
+
+        // Inicializar el leaderboard
+        showLeaderboard();
+    </script>
+</body>
+</html>
