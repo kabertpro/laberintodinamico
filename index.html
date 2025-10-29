@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laberinto Dinámico</title>
+    <title>Laberinto Cartesiano</title>
     <style>
         * {
             margin: 0;
@@ -12,54 +12,79 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --accent: #fd79a8;
+            --dark: #2d3436;
+            --light: #dfe6e9;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --danger: #e17055;
+        }
+
         body {
-            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            background: linear-gradient(135deg, var(--dark), #1a1a2e);
             color: white;
             min-height: 100vh;
             display: flex;
             justify-content: center;
-            align-items: center;
-            overflow: hidden;
+            align-items: flex-start; /* Cambiado a flex-start para permitir scroll */
+            overflow-y: auto; /* Permitir scroll vertical */
+            padding: 20px 0;
         }
 
         .container {
             width: 100%;
-            max-width: 800px;
+            max-width: 1000px;
             text-align: center;
             padding: 20px;
         }
 
         .screen {
-            background: rgba(0, 0, 0, 0.7);
-            border-radius: 15px;
+            background: rgba(45, 52, 54, 0.9);
+            border-radius: 20px;
             padding: 30px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
             display: none;
+            border: 2px solid var(--primary);
+            backdrop-filter: blur(10px);
+            margin: 0 auto;
         }
 
         .active {
             display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         h1 {
-            font-size: 3rem;
+            font-size: 3.5rem;
             margin-bottom: 20px;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-            background: linear-gradient(to right, #ff8a00, #da1b60);
+            text-shadow: 0 2px 15px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(to right, var(--accent), var(--primary));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            letter-spacing: 1px;
         }
 
         h2 {
-            font-size: 2rem;
+            font-size: 2.2rem;
             margin-bottom: 20px;
-            color: #ffcc00;
+            color: var(--warning);
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
         }
 
         p {
             font-size: 1.2rem;
             margin-bottom: 20px;
             line-height: 1.6;
+            color: var(--light);
         }
 
         .intro-text {
@@ -68,37 +93,77 @@
         }
 
         .btn {
-            background: linear-gradient(to right, #ff8a00, #da1b60);
+            background: linear-gradient(to right, var(--primary), var(--accent));
             border: none;
             color: white;
-            padding: 12px 30px;
+            padding: 14px 32px;
             font-size: 1.2rem;
             border-radius: 50px;
             cursor: pointer;
             transition: all 0.3s ease;
             margin: 10px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 6px 20px rgba(108, 92, 231, 0.4);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
         }
 
         .btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(108, 92, 231, 0.6);
         }
 
         .btn:active {
-            transform: translateY(1px);
+            transform: translateY(2px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(to right, var(--secondary), #74b9ff);
+        }
+
+        .btn-warning {
+            background: linear-gradient(to right, var(--warning), var(--danger));
         }
 
         input {
-            padding: 12px 20px;
+            padding: 14px 20px;
             font-size: 1.2rem;
             border-radius: 50px;
-            border: none;
+            border: 2px solid var(--primary);
             width: 80%;
             max-width: 300px;
             margin: 15px 0;
             text-align: center;
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(253, 121, 168, 0.5);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
         }
 
         .game-info {
@@ -106,36 +171,50 @@
             justify-content: space-between;
             margin-bottom: 20px;
             font-size: 1.2rem;
-            background: rgba(0, 0, 0, 0.5);
-            padding: 10px 20px;
-            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 12px 24px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .game-area {
+            position: relative;
+            margin: 0 auto;
+            max-width: 100%;
         }
 
         #gameCanvas {
-            background-color: #222;
-            border-radius: 10px;
+            background-color: #1e272e;
+            border-radius: 15px;
             display: block;
             margin: 0 auto;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+            border: 2px solid var(--primary);
+            max-width: 100%;
+            height: auto;
         }
 
         .timer {
             font-size: 1.5rem;
-            color: #ffcc00;
-            margin: 10px 0;
+            color: var(--warning);
+            margin: 15px 0;
+            text-shadow: 0 0 10px rgba(253, 203, 110, 0.5);
+            font-weight: 700;
         }
 
         .instructions {
-            background: rgba(0, 0, 0, 0.5);
-            padding: 15px;
-            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 15px;
             margin-top: 20px;
             text-align: left;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .instructions h3 {
-            color: #ffcc00;
-            margin-bottom: 10px;
+            color: var(--warning);
+            margin-bottom: 15px;
+            font-size: 1.4rem;
         }
 
         .instructions ul {
@@ -143,35 +222,44 @@
         }
 
         .instructions li {
-            margin-bottom: 8px;
+            margin-bottom: 10px;
+            color: var(--light);
         }
 
         .player-name {
-            color: #ffcc00;
+            color: var(--warning);
             font-weight: bold;
         }
 
         .leaderboard {
             margin-top: 20px;
-            background: rgba(0, 0, 0, 0.5);
-            padding: 15px;
-            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .leaderboard h3 {
-            color: #ffcc00;
-            margin-bottom: 10px;
+            color: var(--warning);
+            margin-bottom: 15px;
+            font-size: 1.4rem;
         }
 
         .leaderboard-item {
             display: flex;
             justify-content: space-between;
-            padding: 8px 0;
+            padding: 10px 0;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: background 0.3s;
+        }
+
+        .leaderboard-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
         }
 
         .highlight {
-            color: #ffcc00;
+            color: var(--warning);
             font-weight: bold;
         }
 
@@ -180,6 +268,7 @@
             margin: 20px 0;
             color: gold;
             text-shadow: 0 0 20px rgba(255, 215, 0, 0.7);
+            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5));
         }
 
         .level-transition {
@@ -188,7 +277,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.9);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -201,22 +290,208 @@
         }
 
         .level-transition-content {
-            background: rgba(0, 0, 0, 0.9);
+            background: rgba(45, 52, 54, 0.95);
             padding: 40px;
-            border-radius: 15px;
+            border-radius: 20px;
             text-align: center;
-            border: 2px solid gold;
+            border: 2px solid var(--warning);
+            box-shadow: 0 0 40px rgba(253, 203, 110, 0.3);
         }
 
         .controls {
             display: flex;
             justify-content: center;
-            gap: 10px;
+            gap: 15px;
             margin-top: 20px;
+            flex-wrap: wrap;
         }
 
-        .fullscreen-btn {
-            background: linear-gradient(to right, #3498db, #2c3e50);
+        .mobile-controls {
+            display: none;
+            margin-top: 20px;
+            gap: 10px;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .mobile-controls-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(108, 92, 231, 0.7);
+            border: 2px solid var(--primary);
+            color: white;
+            font-size: 1.8rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-btn:active {
+            transform: scale(0.9);
+            background: rgba(108, 92, 231, 1);
+        }
+
+        .credits {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .credits h3 {
+            color: var(--warning);
+            margin-bottom: 15px;
+        }
+
+        .credits-list {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .credit-item {
+            padding: 10px 20px;
+            background: rgba(108, 92, 231, 0.2);
+            border-radius: 10px;
+            border: 1px solid var(--primary);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            h2 {
+                font-size: 1.8rem;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            
+            #gameCanvas {
+                width: 100%;
+                max-width: 400px;
+            }
+            
+            .mobile-controls {
+                display: flex;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .screen {
+                padding: 20px;
+            }
+            
+            .control-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Fullscreen styles */
+        :fullscreen .container {
+            max-width: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        
+        :fullscreen #gameCanvas {
+            width: 95vmin;
+            height: 95vmin;
+            max-width: 800px;
+            max-height: 800px;
+        }
+        
+        :fullscreen .game-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex: 1;
+        }
+        
+        :fullscreen .controls {
+            margin-top: auto;
+            padding-bottom: 20px;
+        }
+
+        /* Game stats */
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 15px 0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat-item {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-value {
+            color: var(--warning);
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        /* Scroll personalizado */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
         }
     </style>
 </head>
@@ -224,11 +499,11 @@
     <div class="container">
         <!-- Pantalla de Introducción -->
         <div id="introScreen" class="screen active">
-            <h1>LABERINTO DINÁMICO</h1>
+            <h1>LABERINTO CARTESIANO</h1>
             <div class="intro-text">
-                <p>Bienvenido a un desafío único donde el laberinto cambia cada 10 segundos.</p>
-                <p>Encuentra la salida antes de que las paredes se muevan y te atrapen.</p>
-                <p>¿Tienes lo que se necesita para superar este desafío?</p>
+                <p>Domina el plano cartesiano en este desafiante laberinto dinámico.</p>
+                <p>Navega usando coordenadas (x,y) mientras el laberinto cambia cada 10 segundos.</p>
+                <p>¿Tienes lo que se necesita para alcanzar la salida?</p>
             </div>
             <button id="startBtn" class="btn">COMENZAR AVENTURA</button>
             
@@ -238,10 +513,19 @@
                     <li>Usa las flechas del teclado para mover al personaje</li>
                     <li>Encuentra la salida (área verde) antes de que cambie el laberinto</li>
                     <li>Debes superponer completamente tu círculo con la salida para ganar</li>
-                    <li>Cada vez que llegues a la salida, ganas puntos y subes de nivel</li>
-                    <li>El laberinto cambia cada 10 segundos</li>
-                    <li>¡Cuidado con quedar atrapado!</li>
+                    <li>Cada nivel completado aumenta tu puntuación y dificultad</li>
+                    <li>El laberinto cambia cada 10 segundos - ¡mantente alerta!</li>
                 </ul>
+            </div>
+
+            <div class="credits">
+                <h3>Desarrollado por:</h3>
+                <div class="credits-list">
+                    <div class="credit-item">Cielo Imaña</div>
+                    <div class="credit-item">Jorge Cardenas</div>
+                    <div class="credit-item">René Barrientos</div>
+                    <div class="credit-item">Juan Lopez</div>
+                </div>
             </div>
         </div>
 
@@ -252,6 +536,7 @@
             <input type="text" id="playerName" placeholder="Tu nombre" maxlength="15">
             <br>
             <button id="playBtn" class="btn">JUGAR</button>
+            <button id="backToIntroBtn" class="btn btn-secondary">Volver</button>
         </div>
 
         <!-- Pantalla de Juego -->
@@ -262,16 +547,33 @@
                 <div>Nivel: <span id="level">1</span></div>
             </div>
             
-            <div class="timer">
-                Tiempo para cambio: <span id="countdown">10</span>s
+            <div class="stats">
+                <div class="stat-item">Tiempo: <span id="countdown" class="stat-value">10</span>s</div>
+                <div class="stat-item">Movimientos: <span id="moves" class="stat-value">0</span></div>
+                <div class="stat-item">Mejor: <span id="bestScore" class="stat-value">0</span></div>
             </div>
             
-            <canvas id="gameCanvas" width="600" height="600"></canvas>
+            <div class="game-area">
+                <canvas id="gameCanvas" width="600" height="600"></canvas>
+            </div>
+            
+            <!-- Controles móviles -->
+            <div class="mobile-controls">
+                <div class="mobile-controls-row">
+                    <div class="control-btn" id="upBtn">↑</div>
+                </div>
+                <div class="mobile-controls-row">
+                    <div class="control-btn" id="leftBtn">←</div>
+                    <div class="control-btn" id="downBtn">↓</div>
+                    <div class="control-btn" id="rightBtn">→</div>
+                </div>
+            </div>
             
             <div class="controls">
-                <button id="restartBtn" class="btn">Reiniciar</button>
-                <button id="fullscreenBtn" class="btn fullscreen-btn">Pantalla Completa</button>
-                <button id="menuBtn" class="btn">Menú Principal</button>
+                <button id="restartBtn" class="btn btn-secondary">Reiniciar</button>
+                <button id="fullscreenBtn" class="btn">Pantalla Completa</button>
+                <button id="creditsBtn" class="btn btn-secondary">Créditos</button>
+                <button id="menuBtn" class="btn btn-warning">Menú Principal</button>
             </div>
         </div>
 
@@ -282,8 +584,30 @@
             <p>Felicidades <span id="winPlayer" class="player-name">Anónimo</span></p>
             <p>Has completado el nivel <span id="winLevel" class="highlight">1</span></p>
             <p>Puntuación actual: <span id="winScore" class="highlight">0</span></p>
+            <p>Movimientos: <span id="winMoves" class="highlight">0</span></p>
             <button id="nextLevelBtn" class="btn">Siguiente Nivel</button>
-            <button id="winMenuBtn" class="btn">Menú Principal</button>
+            <button id="winMenuBtn" class="btn btn-secondary">Menú Principal</button>
+        </div>
+
+        <!-- Pantalla de Créditos -->
+        <div id="creditsScreen" class="screen">
+            <h2>CRÉDITOS</h2>
+            <div class="credits">
+                <h3>Desarrollado por:</h3>
+                <div class="credits-list">
+                    <div class="credit-item">Cielo Imaña</div>
+                    <div class="credit-item">Jorge Cardenas</div>
+                    <div class="credit-item">René Barrientos</div>
+                    <div class="credit-item">Juan Lopez</div>
+                </div>
+            </div>
+            
+            <div class="instructions">
+                <h3>Geo-Masters Studio</h3>
+                <p>Este juego fue desarrollado como parte del proyecto "Códigos y Coordenadas: Navega en el Plano Cartesiano", combinando conceptos de geometría analítica con desarrollo web para crear una experiencia educativa y entretenida.</p>
+            </div>
+            
+            <button id="backFromCreditsBtn" class="btn">Volver</button>
         </div>
 
         <!-- Pantalla de Game Over -->
@@ -301,7 +625,7 @@
             </div>
             
             <button id="playAgainBtn" class="btn">Jugar de Nuevo</button>
-            <button id="mainMenuBtn" class="btn">Menú Principal</button>
+            <button id="mainMenuBtn" class="btn btn-secondary">Menú Principal</button>
         </div>
 
         <!-- Transición entre niveles -->
@@ -309,7 +633,7 @@
             <div class="level-transition-content">
                 <h2>Nivel <span id="transitionLevel">1</span></h2>
                 <p>Preparándose...</p>
-                <div class="timer" id="transitionTimer">5</div>
+                <div class="timer" id="transitionTimer">3</div>
             </div>
         </div>
     </div>
@@ -320,19 +644,31 @@
         const loginScreen = document.getElementById('loginScreen');
         const gameScreen = document.getElementById('gameScreen');
         const winScreen = document.getElementById('winScreen');
+        const creditsScreen = document.getElementById('creditsScreen');
         const gameOverScreen = document.getElementById('gameOverScreen');
         const levelTransition = document.getElementById('levelTransition');
         
+        // Botones
         const startBtn = document.getElementById('startBtn');
         const playBtn = document.getElementById('playBtn');
+        const backToIntroBtn = document.getElementById('backToIntroBtn');
         const restartBtn = document.getElementById('restartBtn');
         const menuBtn = document.getElementById('menuBtn');
         const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const creditsBtn = document.getElementById('creditsBtn');
         const nextLevelBtn = document.getElementById('nextLevelBtn');
         const winMenuBtn = document.getElementById('winMenuBtn');
+        const backFromCreditsBtn = document.getElementById('backFromCreditsBtn');
         const playAgainBtn = document.getElementById('playAgainBtn');
         const mainMenuBtn = document.getElementById('mainMenuBtn');
         
+        // Controles móviles
+        const upBtn = document.getElementById('upBtn');
+        const downBtn = document.getElementById('downBtn');
+        const leftBtn = document.getElementById('leftBtn');
+        const rightBtn = document.getElementById('rightBtn');
+        
+        // Elementos de datos
         const playerNameInput = document.getElementById('playerName');
         const currentPlayerSpan = document.getElementById('currentPlayer');
         const finalPlayerSpan = document.getElementById('finalPlayer');
@@ -344,6 +680,9 @@
         const finalLevelSpan = document.getElementById('finalLevel');
         const winLevelSpan = document.getElementById('winLevel');
         const countdownSpan = document.getElementById('countdown');
+        const movesSpan = document.getElementById('moves');
+        const winMovesSpan = document.getElementById('winMoves');
+        const bestScoreSpan = document.getElementById('bestScore');
         const transitionLevelSpan = document.getElementById('transitionLevel');
         const transitionTimerSpan = document.getElementById('transitionTimer');
         const leaderboardList = document.getElementById('leaderboardList');
@@ -358,11 +697,14 @@
         let score = 0;
         let level = 1;
         let playerName = "Anónimo";
+        let moves = 0;
+        let bestScore = 0;
         
-        // CONFIGURACIÓN CALIBRABLE - Cambia estos valores para ajustar la dificultad
-        const COUNTDOWN_TIME = 10; // Tiempo en segundos para cambio de laberinto
-        const MAZE_DENSITY = 0.45; // Densidad de muros (0-1, mayor = más muros)
-        const TRANSITION_TIME = 5; // Tiempo de transición entre niveles
+        // CONFIGURACIÓN CALIBRABLE
+        const COUNTDOWN_TIME = 10;
+        const MAZE_DENSITY = 0.4;
+        const TRANSITION_TIME = 3;
+        const WIN_THRESHOLD = 0.7;
         
         let countdown = COUNTDOWN_TIME;
         let countdownInterval;
@@ -377,6 +719,8 @@
         // Inicializar el juego
         function initGame() {
             player = { x: 1, y: 1 };
+            moves = 0;
+            movesSpan.textContent = moves;
             generateMaze();
             placeExit();
             drawMaze();
@@ -392,7 +736,7 @@
             gameRunning = true;
         }
 
-        // Generar un laberinto aleatorio con mayor densidad
+        // Generar un laberinto con mejor lógica
         function generateMaze() {
             maze = [];
             // Crear un laberinto vacío
@@ -403,7 +747,7 @@
                     if (x === 0 || y === 0 || x === mazeSize - 1 || y === mazeSize - 1) {
                         maze[y][x] = 1;
                     } else {
-                        // Usar MAZE_DENSITY para controlar la probabilidad de muros
+                        // Usar densidad configurable
                         maze[y][x] = Math.random() < MAZE_DENSITY ? 1 : 0;
                     }
                 }
@@ -412,33 +756,48 @@
             // Asegurar que la posición inicial del jugador esté libre
             maze[player.y][player.x] = 0;
             
-            // Crear algunos caminos para hacer el laberinto transitable
-            createPaths();
+            // Crear caminos principales para asegurar transitabilidad
+            createMainPaths();
+            
+            // Conectar áreas aisladas
+            connectIsolatedAreas();
         }
 
-        // Crear caminos en el laberinto para asegurar que sea transitable
-        function createPaths() {
+        // Crear caminos principales
+        function createMainPaths() {
             // Crear un camino horizontal y vertical principal
+            const centerX = Math.floor(mazeSize / 2);
+            const centerY = Math.floor(mazeSize / 2);
+            
             for (let x = 1; x < mazeSize - 1; x++) {
-                maze[Math.floor(mazeSize/2)][x] = 0;
-            }
-            for (let y = 1; y < mazeSize - 1; y++) {
-                maze[y][Math.floor(mazeSize/2)] = 0;
+                maze[centerY][x] = 0;
+                if (Math.random() < 0.7) maze[centerY-1][x] = 0;
+                if (Math.random() < 0.7) maze[centerY+1][x] = 0;
             }
             
-            // Conectar algunas áreas aleatorias
-            for (let i = 0; i < 3; i++) {
-                const startX = Math.floor(Math.random() * (mazeSize - 2)) + 1;
-                const startY = Math.floor(Math.random() * (mazeSize - 2)) + 1;
-                
-                // Crear un pequeño camino en forma de cruz
-                for (let dx = -1; dx <= 1; dx++) {
-                    for (let dy = -1; dy <= 1; dy++) {
-                        if (Math.abs(dx) + Math.abs(dy) <= 1) {
-                            const newX = startX + dx;
-                            const newY = startY + dy;
-                            if (newX > 0 && newX < mazeSize - 1 && newY > 0 && newY < mazeSize - 1) {
-                                maze[newY][newX] = 0;
+            for (let y = 1; y < mazeSize - 1; y++) {
+                maze[y][centerX] = 0;
+                if (Math.random() < 0.7) maze[y][centerX-1] = 0;
+                if (Math.random() < 0.7) maze[y][centerX+1] = 0;
+            }
+        }
+
+        // Conectar áreas aisladas para asegurar que el laberinto sea transitable
+        function connectIsolatedAreas() {
+            // Realizar múltiples pasadas para conectar áreas
+            for (let pass = 0; pass < 3; pass++) {
+                for (let y = 1; y < mazeSize - 1; y++) {
+                    for (let x = 1; x < mazeSize - 1; x++) {
+                        // Si una celda está aislada (rodeada de muros), abrir un camino
+                        if (maze[y][x] === 1) {
+                            const neighbors = [
+                                maze[y-1][x], maze[y+1][x], 
+                                maze[y][x-1], maze[y][x+1]
+                            ];
+                            const wallCount = neighbors.filter(cell => cell === 1).length;
+                            
+                            if (wallCount >= 3 && Math.random() < 0.5) {
+                                maze[y][x] = 0;
                             }
                         }
                     }
@@ -446,115 +805,235 @@
             }
         }
 
-        // Colocar la salida en una posición aleatoria
+        // Colocar la salida en una posición aleatoria pero accesible
         function placeExit() {
             let validPosition = false;
-            while (!validPosition) {
-                exit.x = Math.floor(Math.random() * (mazeSize - 2)) + 1;
-                exit.y = Math.floor(Math.random() * (mazeSize - 2)) + 1;
+            let attempts = 0;
+            
+            while (!validPosition && attempts < 100) {
+                // Colocar la salida lejos del jugador
+                exit.x = Math.random() < 0.5 ? 
+                    Math.floor(Math.random() * 3) + (mazeSize - 4) : 
+                    Math.floor(Math.random() * 3) + 1;
+                    
+                exit.y = Math.random() < 0.5 ? 
+                    Math.floor(Math.random() * 3) + (mazeSize - 4) : 
+                    Math.floor(Math.random() * 3) + 1;
                 
                 // Asegurar que la salida no esté en la misma posición que el jugador
-                // y que esté en una celda vacía
-                if ((exit.x !== player.x || exit.y !== player.y) && maze[exit.y][exit.x] === 0) {
+                // y que esté en una celda vacía y sea accesible
+                if ((exit.x !== player.x || exit.y !== player.y) && 
+                    maze[exit.y][exit.x] === 0 &&
+                    isPositionAccessible(exit.x, exit.y)) {
                     validPosition = true;
                 }
+                
+                attempts++;
             }
+            
+            // Si no se encontró posición válida después de muchos intentos, forzar una
+            if (!validPosition) {
+                for (let y = mazeSize - 2; y > 1; y--) {
+                    for (let x = mazeSize - 2; x > 1; x--) {
+                        if (maze[y][x] === 0 && (x !== player.x || y !== player.y)) {
+                            exit.x = x;
+                            exit.y = y;
+                            validPosition = true;
+                            break;
+                        }
+                    }
+                    if (validPosition) break;
+                }
+            }
+        }
+
+        // Verificar si una posición es accesible desde la posición del jugador
+        function isPositionAccessible(targetX, targetY) {
+            // Implementación simple - en un juego real se usaría pathfinding
+            // Para este ejemplo, verificamos que no esté completamente rodeada de paredes
+            const neighbors = [
+                maze[targetY-1][targetX], maze[targetY+1][targetX],
+                maze[targetY][targetX-1], maze[targetY][targetX+1]
+            ];
+            
+            return neighbors.filter(cell => cell === 0).length >= 2;
         }
 
         // Dibujar el laberinto
         function drawMaze() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             
+            // Dibujar fondo
+            ctx.fillStyle = '#1e272e';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Dibujar grid del plano cartesiano
+            drawCartesianGrid();
+            
             // Dibujar las celdas
             for (let y = 0; y < mazeSize; y++) {
                 for (let x = 0; x < mazeSize; x++) {
                     if (maze[y][x] === 1) {
-                        // Dibujar pared (ladrillo)
-                        ctx.fillStyle = '#8B4513';
-                        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
-                        
-                        // Detalles del ladrillo
-                        ctx.strokeStyle = '#A0522D';
-                        ctx.lineWidth = 2;
-                        ctx.strokeRect(x * cellSize, y * cellSize, cellSize, cellSize);
-                        
-                        // Líneas para simular ladrillos
-                        ctx.beginPath();
-                        ctx.moveTo(x * cellSize, y * cellSize + cellSize/2);
-                        ctx.lineTo(x * cellSize + cellSize, y * cellSize + cellSize/2);
-                        ctx.stroke();
-                        
-                        ctx.beginPath();
-                        ctx.moveTo(x * cellSize + cellSize/2, y * cellSize);
-                        ctx.lineTo(x * cellSize + cellSize/2, y * cellSize + cellSize);
-                        ctx.stroke();
-                    } else {
-                        // Dibujar camino
-                        ctx.fillStyle = '#333';
-                        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                        drawWall(x, y);
                     }
                 }
             }
         }
 
+        // Dibujar grid del plano cartesiano
+        function drawCartesianGrid() {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 1;
+            
+            // Líneas verticales
+            for (let x = 0; x <= mazeSize; x++) {
+                ctx.beginPath();
+                ctx.moveTo(x * cellSize, 0);
+                ctx.lineTo(x * cellSize, canvas.height);
+                ctx.stroke();
+            }
+            
+            // Líneas horizontales
+            for (let y = 0; y <= mazeSize; y++) {
+                ctx.beginPath();
+                ctx.moveTo(0, y * cellSize);
+                ctx.lineTo(canvas.width, y * cellSize);
+                ctx.stroke();
+            }
+            
+            // Ejes coordenados
+            const centerX = Math.floor(mazeSize / 2) * cellSize;
+            const centerY = Math.floor(mazeSize / 2) * cellSize;
+            
+            ctx.strokeStyle = 'rgba(108, 92, 231, 0.5)';
+            ctx.lineWidth = 2;
+            
+            // Eje X
+            ctx.beginPath();
+            ctx.moveTo(0, centerY);
+            ctx.lineTo(canvas.width, centerY);
+            ctx.stroke();
+            
+            // Eje Y
+            ctx.beginPath();
+            ctx.moveTo(centerX, 0);
+            ctx.lineTo(centerX, canvas.height);
+            ctx.stroke();
+        }
+
+        // Dibujar una pared con estilo moderno
+        function drawWall(x, y) {
+            const gradient = ctx.createLinearGradient(
+                x * cellSize, y * cellSize,
+                x * cellSize + cellSize, y * cellSize + cellSize
+            );
+            
+            gradient.addColorStop(0, '#8B4513');
+            gradient.addColorStop(0.5, '#A0522D');
+            gradient.addColorStop(1, '#8B4513');
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+            
+            // Efecto de profundidad
+            ctx.strokeStyle = '#5D4037';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x * cellSize, y * cellSize, cellSize, cellSize);
+            
+            // Textura de ladrillo
+            ctx.strokeStyle = 'rgba(93, 64, 55, 0.7)';
+            ctx.lineWidth = 1;
+            
+            // Línea horizontal central
+            ctx.beginPath();
+            ctx.moveTo(x * cellSize, y * cellSize + cellSize/2);
+            ctx.lineTo(x * cellSize + cellSize, y * cellSize + cellSize/2);
+            ctx.stroke();
+            
+            // Línea vertical central (alternando para efecto de ladrillo)
+            if ((x + y) % 2 === 0) {
+                ctx.beginPath();
+                ctx.moveTo(x * cellSize + cellSize/2, y * cellSize);
+                ctx.lineTo(x * cellSize + cellSize/2, y * cellSize + cellSize/2);
+                ctx.stroke();
+            } else {
+                ctx.beginPath();
+                ctx.moveTo(x * cellSize + cellSize/2, y * cellSize + cellSize/2);
+                ctx.lineTo(x * cellSize + cellSize/2, y * cellSize + cellSize);
+                ctx.stroke();
+            }
+        }
+
         // Dibujar al jugador
         function drawPlayer() {
-            ctx.fillStyle = '#3498db';
-            ctx.beginPath();
-            ctx.arc(
-                player.x * cellSize + cellSize/2,
-                player.y * cellSize + cellSize/2,
-                cellSize/2 - 2,
-                0,
-                Math.PI * 2
+            const centerX = player.x * cellSize + cellSize/2;
+            const centerY = player.y * cellSize + cellSize/2;
+            const radius = cellSize/2 - 4;
+            
+            // Sombra
+            ctx.shadowColor = 'rgba(108, 92, 231, 0.7)';
+            ctx.shadowBlur = 15;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 0;
+            
+            // Cuerpo del jugador
+            const gradient = ctx.createRadialGradient(
+                centerX, centerY, 0,
+                centerX, centerY, radius
             );
+            gradient.addColorStop(0, '#6c5ce7');
+            gradient.addColorStop(1, '#4834d4');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
             ctx.fill();
             
-            // Detalles del jugador
-            ctx.fillStyle = '#2980b9';
+            // Resetear sombra
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+            
+            // Detalle interior
+            ctx.fillStyle = '#a29bfe';
             ctx.beginPath();
-            ctx.arc(
-                player.x * cellSize + cellSize/2,
-                player.y * cellSize + cellSize/2,
-                cellSize/3,
-                0,
-                Math.PI * 2
-            );
+            ctx.arc(centerX, centerY, radius/2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Punto central
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius/4, 0, Math.PI * 2);
             ctx.fill();
         }
 
         // Dibujar la salida
         function drawExit() {
-            ctx.fillStyle = '#2ecc71';
+            ctx.fillStyle = '#00b894';
             ctx.fillRect(exit.x * cellSize, exit.y * cellSize, cellSize, cellSize);
             
-            // Detalles de la salida
-            ctx.fillStyle = '#27ae60';
+            // Efecto de brillo
+            ctx.shadowColor = 'rgba(0, 184, 148, 0.7)';
+            ctx.shadowBlur = 20;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 0;
+            
+            ctx.fillRect(exit.x * cellSize, exit.y * cellSize, cellSize, cellSize);
+            ctx.shadowColor = 'transparent';
+            
+            // Patrón de salida
+            ctx.strokeStyle = '#00a085';
+            ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.moveTo(exit.x * cellSize, exit.y * cellSize);
-            ctx.lineTo(exit.x * cellSize + cellSize, exit.y * cellSize + cellSize);
-            ctx.moveTo(exit.x * cellSize + cellSize, exit.y * cellSize);
-            ctx.lineTo(exit.x * cellSize, exit.y * cellSize + cellSize);
+            ctx.moveTo(exit.x * cellSize + 5, exit.y * cellSize + 5);
+            ctx.lineTo(exit.x * cellSize + cellSize - 5, exit.y * cellSize + cellSize - 5);
+            ctx.moveTo(exit.x * cellSize + cellSize - 5, exit.y * cellSize + 5);
+            ctx.lineTo(exit.x * cellSize + 5, exit.y * cellSize + cellSize - 5);
             ctx.stroke();
         }
 
-        // Verificar si el jugador ha alcanzado la salida (superposición completa)
+        // Verificar si el jugador ha alcanzado la salida
         function checkWinCondition() {
-            // Verificar si el centro del jugador está dentro de la salida
-            const playerCenterX = player.x * cellSize + cellSize/2;
-            const playerCenterY = player.y * cellSize + cellSize/2;
-            const playerRadius = cellSize/2 - 2;
-            
-            const exitLeft = exit.x * cellSize;
-            const exitRight = exit.x * cellSize + cellSize;
-            const exitTop = exit.y * cellSize;
-            const exitBottom = exit.y * cellSize + cellSize;
-            
-            // Verificar si el círculo del jugador está completamente dentro del área de salida
-            return (playerCenterX - playerRadius >= exitLeft &&
-                    playerCenterX + playerRadius <= exitRight &&
-                    playerCenterY - playerRadius >= exitTop &&
-                    playerCenterY + playerRadius <= exitBottom);
+            return player.x === exit.x && player.y === exit.y;
         }
 
         // Actualizar el contador
@@ -607,18 +1086,21 @@
             if (newX >= 0 && newX < mazeSize && newY >= 0 && newY < mazeSize && maze[newY][newX] === 0) {
                 player.x = newX;
                 player.y = newY;
+                moves++;
+                movesSpan.textContent = moves;
                 
                 // Redibujar
                 drawMaze();
                 drawPlayer();
                 drawExit();
                 
-                // Verificar si llegó a la salida (superposición completa)
+                // Verificar si llegó a la salida
                 if (checkWinCondition()) {
                     // Calcular puntos
-                    const timeBonus = countdown * 2;
-                    const levelPoints = level * 50;
-                    const pointsEarned = (100 + timeBonus) * level + levelPoints;
+                    const timeBonus = countdown * 3;
+                    const movesBonus = Math.max(0, 50 - moves);
+                    const levelPoints = level * 100;
+                    const pointsEarned = (200 + timeBonus + movesBonus) * level;
                     
                     score += pointsEarned;
                     
@@ -626,6 +1108,14 @@
                     winScoreSpan.textContent = score;
                     winLevelSpan.textContent = level;
                     winPlayerSpan.textContent = playerName;
+                    winMovesSpan.textContent = moves;
+                    
+                    // Actualizar mejor puntuación
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestScoreSpan.textContent = bestScore;
+                        localStorage.setItem('mazeBestScore', bestScore);
+                    }
                     
                     // Mostrar pantalla de victoria
                     gameScreen.classList.remove('active');
@@ -642,9 +1132,11 @@
                 document.documentElement.requestFullscreen().catch(err => {
                     console.error(`Error attempting to enable fullscreen: ${err.message}`);
                 });
+                fullscreenBtn.textContent = 'Salir Pantalla Completa';
             } else {
                 if (document.exitFullscreen) {
                     document.exitFullscreen();
+                    fullscreenBtn.textContent = 'Pantalla Completa';
                 }
             }
         }
@@ -656,6 +1148,7 @@
                 name: playerName,
                 score: score,
                 level: level,
+                moves: moves,
                 date: new Date().toLocaleDateString()
             });
             
@@ -691,12 +1184,21 @@
             });
         }
 
-        // Manejo de eventos de teclado - Prevenir comportamiento por defecto
+        // Cargar mejor puntuación
+        function loadBestScore() {
+            const savedBestScore = localStorage.getItem('mazeBestScore');
+            if (savedBestScore) {
+                bestScore = parseInt(savedBestScore);
+                bestScoreSpan.textContent = bestScore;
+            }
+        }
+
+        // Manejo de eventos de teclado - CORREGIDO para prevenir scroll
         document.addEventListener('keydown', (e) => {
             if (!gameRunning) return;
             
-            // Prevenir el comportamiento por defecto de las flechas
-            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+            // Prevenir el comportamiento por defecto de las flechas y espacio
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
                 e.preventDefault();
             }
             
@@ -713,6 +1215,9 @@
                 case 'ArrowRight':
                     movePlayer(1, 0);
                     break;
+                case ' ':
+                    // Espacio para pausa (opcional)
+                    break;
             }
         });
 
@@ -721,6 +1226,11 @@
             introScreen.classList.remove('active');
             loginScreen.classList.add('active');
             playerNameInput.focus();
+        });
+
+        backToIntroBtn.addEventListener('click', () => {
+            loginScreen.classList.remove('active');
+            introScreen.classList.add('active');
         });
 
         playBtn.addEventListener('click', () => {
@@ -735,8 +1245,10 @@
             
             score = 0;
             level = 1;
+            moves = 0;
             scoreSpan.textContent = score;
             levelSpan.textContent = level;
+            movesSpan.textContent = moves;
             
             initGame();
         });
@@ -744,8 +1256,10 @@
         restartBtn.addEventListener('click', () => {
             score = 0;
             level = 1;
+            moves = 0;
             scoreSpan.textContent = score;
             levelSpan.textContent = level;
+            movesSpan.textContent = moves;
             initGame();
         });
 
@@ -757,6 +1271,17 @@
         });
 
         fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+        creditsBtn.addEventListener('click', () => {
+            gameScreen.classList.remove('active');
+            creditsScreen.classList.add('active');
+        });
+
+        backFromCreditsBtn.addEventListener('click', () => {
+            creditsScreen.classList.remove('active');
+            gameScreen.classList.add('active');
+            initGame();
+        });
 
         nextLevelBtn.addEventListener('click', () => {
             level++;
@@ -778,8 +1303,10 @@
             
             score = 0;
             level = 1;
+            moves = 0;
             scoreSpan.textContent = score;
             levelSpan.textContent = level;
+            movesSpan.textContent = moves;
             
             initGame();
         });
@@ -789,6 +1316,12 @@
             introScreen.classList.add('active');
         });
 
+        // Controles móviles
+        upBtn.addEventListener('click', () => movePlayer(0, -1));
+        downBtn.addEventListener('click', () => movePlayer(0, 1));
+        leftBtn.addEventListener('click', () => movePlayer(-1, 0));
+        rightBtn.addEventListener('click', () => movePlayer(1, 0));
+
         // Permitir enviar el formulario con Enter
         playerNameInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {
@@ -796,7 +1329,15 @@
             }
         });
 
-        // Inicializar el leaderboard
+        // Salir de pantalla completa con ESC
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                fullscreenBtn.textContent = 'Pantalla Completa';
+            }
+        });
+
+        // Inicializar el juego
+        loadBestScore();
         showLeaderboard();
     </script>
 </body>
